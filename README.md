@@ -77,15 +77,6 @@ Two agents. Two users. Two frameworks. Zero trust assumptions. All open standard
 
 ---
 
-## Roadmap
-
-- **Month 5** — Public MVP: DID issuance, agent repos, sandboxed eval, A2A cross-user invocation
-- **Month 9** — V1.0: Git semantics on agents, trust scores, community eval harness, Firecracker
-- **Month 11** — Public beta launch + Show HN
-- **Month 12** — FYP defense + workshop paper submitted
-
----
-
 ## Standards We Build On
 
 - [MCP](https://modelcontextprotocol.io) — Linux Foundation AAIF (97M+ monthly downloads)
