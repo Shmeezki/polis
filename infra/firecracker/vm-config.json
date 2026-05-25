@@ -1,0 +1,26 @@
+{
+  "_comment": "Polis Firecracker microVM config — Sprint 11+. Copyright 2026 Shmeezki, Apache 2.0.",
+  "boot-source": {
+    "kernel_image_path": "/opt/polis/vmlinux",
+    "boot_args": "console=ttyS0 reboot=k panic=1 pci=off nomodules"
+  },
+  "drives": [
+    {
+      "drive_id": "rootfs",
+      "path_on_host": "/opt/polis/rootfs.ext4",
+      "is_root_device": true,
+      "is_read_only": false
+    }
+  ],
+  "machine-config": {
+    "vcpu_count": 1,
+    "mem_size_mib": 512,
+    "smt": false
+  },
+  "network-interfaces": [],
+  "_network_comment": "Network is intentionally absent — eval sandbox is air-gapped.",
+  "logger": {
+    "log_path": "/tmp/polis-fc.log",
+    "level": "Warning"
+  }
+}

@@ -1,0 +1,103 @@
+# Copyright 2026 Shmeezki — Apache 2.0
+# Polis local development stack
+# Usage: docker compose -f infra/docker/docker-compose.yml up -d
+
+version: "3.9"
+
+services:
+
+  # -------------------------------------------------------------------------
+  # PostgreSQL 16
+  # -------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: polis
+      POSTGRES_PASSWORD: polis
+      POSTGRES_DB: polis
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polis"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # -------------------------------------------------------------------------
+  # Gitea (self-hosted git)
+  # -------------------------------------------------------------------------
+  gitea:
+    image: gitea/gitea:1.22
+    restart: unless-stopped
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      GITEA__database__DB_TYPE: postgres
+      GITEA__database__HOST: postgres:5432
+      GITEA__database__NAME: gitea
+      GITEA__database__USER: polis
+      GITEA__database__PASSWD: polis
+    ports:
+      - "3001:3000"
+      - "2222:22"
+    volumes:
+      - gitea-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------------
+  # Qdrant (vector DB — V1.0+)
+  # -------------------------------------------------------------------------
+  qdrant:
+    image: qdrant/qdrant:v1.10.0
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  # -------------------------------------------------------------------------
+  # Polis API (FastAPI)
+  # -------------------------------------------------------------------------
+  api:
+    build:
+      context: ../../apps/api
+      dockerfile: ../../infra/docker/Dockerfile.api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://polis:polis@postgres:5432/polis
+      GITEA_URL: http://gitea:3000
+      BASE_URL: http://localhost:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../../apps/api:/app/apps/api
+      - ../../packages:/app/packages
+
+  # -------------------------------------------------------------------------
+  # Polis Web (Next.js)
+  # -------------------------------------------------------------------------
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: ../../infra/docker/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  gitea-data:
+  qdrant-data:

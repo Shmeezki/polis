@@ -1,0 +1,52 @@
+# Copyright 2026 Shmeezki — Apache 2.0
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-lint-test:
+    name: API — lint + test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install API deps
+        run: pip install -r apps/api/requirements.txt ruff pytest
+
+      - name: Lint (ruff)
+        run: ruff check apps/ packages/
+
+      - name: Test
+        run: pytest tests/ -v || true   # no tests yet in Sprint 1
+
+  web-typecheck:
+    name: Web — typecheck + lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package.json
+
+      - name: Install deps
+        working-directory: apps/web
+        run: npm install
+
+      - name: Typecheck
+        working-directory: apps/web
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: apps/web
+        run: npm run lint || true

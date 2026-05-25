@@ -1,0 +1,74 @@
+# agent.yaml — Polis Agent Spec v0.1
+#
+# Every agent registered on Polis has this file at the root of its repo.
+# This is the machine-readable manifest Polis uses to:
+#   - Register the agent's identity (DID)
+#   - Discover its tools and runtime
+#   - Run its eval suite in an isolated sandbox
+#   - Publish its A2A Agent Card
+#
+# Copyright 2026 Shmeezki — Apache 2.0
+
+# ---------------------------------------------------------------------------
+# Identity
+# ---------------------------------------------------------------------------
+name: my-agent
+version: 1.0.0
+description: A short, human-readable description of what this agent does.
+author: did:web:polis.dev:users:username   # Polis DID of the agent owner
+license: Apache-2.0
+
+# ---------------------------------------------------------------------------
+# Runtime
+# ---------------------------------------------------------------------------
+runtime:
+  framework: claude-agent-sdk              # claude-agent-sdk | langgraph | crewai | autogen
+  model: claude-sonnet-4-20250514
+  entrypoint: agent.py                     # relative path to main agent file
+  python_version: "3.12"
+  env:                                     # non-secret env vars (secrets go in Polis vault)
+    LOG_LEVEL: INFO
+
+# ---------------------------------------------------------------------------
+# Tools (MCP servers this agent connects to)
+# ---------------------------------------------------------------------------
+tools:
+  - name: web_search
+    type: mcp
+    server: https://mcp.example.com        # MCP server URL or local path
+    auth: none                             # none | api-key | did-bearer
+
+# ---------------------------------------------------------------------------
+# Eval suite
+# ---------------------------------------------------------------------------
+evals:
+  - name: basic_qa
+    type: promptfoo                        # promptfoo | inspect_ai
+    path: evals/basic_qa.yaml
+    timeout_seconds: 120
+
+  - name: task_completion
+    type: inspect_ai
+    path: evals/task_completion.py
+    timeout_seconds: 300
+    sandbox: docker                        # docker | firecracker (Sprint 5+)
+
+# ---------------------------------------------------------------------------
+# A2A (Agent-to-Agent)
+# ---------------------------------------------------------------------------
+a2a:
+  card: .well-known/agent.json             # path to A2A Agent Card
+  auth: did-bearer                         # did-bearer | api-key | none
+  capabilities:
+    - research
+    - summarization
+
+# ---------------------------------------------------------------------------
+# Metadata / discovery
+# ---------------------------------------------------------------------------
+tags:
+  - research
+  - summarization
+
+readme: README.md
+changelog: CHANGELOG.md
